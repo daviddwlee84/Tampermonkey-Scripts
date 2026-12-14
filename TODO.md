@@ -28,5 +28,6 @@ Tampermonkey Scripts 的長期待辦索引；維護方式見 [CLAUDE.md](CLAUDE.
 - [ ] **[?/L] Chat Reply Assistant 自我續話與自由續聊** — 研究在沒有新對方訊息時的主動續話目標、停止條件與重複控制；目前只回覆新對方訊息及 Gemini 空白對話開場。 → [research](backlog/chat-reply-assistant-freeform.md)
 - [ ] **[?/L] Chat Reply Assistant Grok／Character.ai adapters** — 取得當前登入頁的 DOM 證據，驗證串流完成、對話路由、草稿與單次送出確認，再擴充 Gemini 以外的 AI 聊天網站。 → [research](backlog/chat-reply-assistant-ai-platforms.md)
 - [ ] **[?/L] Chat Reply Assistant 共用 adapter library** — 待更多網站與重用需求出現，再把單檔內 registry 抽成無副作用的共用依賴，評估版本、manager 快取與零建置發布流程。 → [research](backlog/chat-reply-assistant-adapter-library.md)
+- [ ] **[?/M] ChatGPT Export Dots 匯出** — Dots 沒有 `/c/<id>` 對話邊界，v1.5.2 先在 `/dots/` 隱藏按鈕；需確認 Dots 的訊息 API、分頁與時間戳，再決定匯出範圍（最近 N 則／時間區間／手動選取）。 → [research](backlog/chatgpt-export-dots.md)
 
 ## Done

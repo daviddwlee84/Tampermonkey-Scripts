@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         ChatGPT Export Markdown
 // @namespace    https://github.com/daviddwlee84/Tampermonkey-Scripts
-// @version      1.5.1
+// @version      1.5.2
 // @description  把 ChatGPT 對話匯成 Markdown，另提供樹狀選取、Agent Handoff 與可攜 JSON 存檔
 // @author       Da-Wei Lee
 // @license      MIT
 // @match        https://chatgpt.com/*
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9ImhzbCgyNzggNjIlIDQ2JSkiLz48dGV4dCB4PSIzMiIgeT0iMzMiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNyIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPkNFPC90ZXh0Pjwvc3ZnPg==
 // @run-at       document-start
+// @noframes
 // @grant        unsafeWindow
 // @grant        GM_registerMenuCommand
 // @grant        GM_setClipboard
@@ -46,7 +47,12 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.5.1';
+  // chatgpt.com 會把自己同源的頁面塞進 iframe（例如 Dots 頁面的 avatar、本腳本自己的
+  // share loader）。沒擋的話每個 frame 都會掛一顆 Export MD，擠在 iframe 的右下角。
+  // @noframes 是兩邊 manager 都支援的宣告；這行是保險。
+  if (window.top !== window.self) return;
+
+  const VERSION = '1.5.2';
   const NS = 'cgpt-export-md';
   const EXPORTER = `chatgpt-export-markdown v${VERSION}`;
   const LOG_PREFIX = '[chatgpt-export-markdown]';
@@ -619,15 +625,30 @@
   installNetworkCapture(); // 必須在網站發出請求之前，所以 @run-at document-start
   registerMenu();
 
-  function start() {
+  /**
+   * Dots（`/dots/...`）沒有 `/c/<id>` 這種 conversation 邊界，也沒有可抓的對話 JSON，
+   * 匯出一定失敗；而且 Dots 自己在右下角也有輸入列。所以在這類路由隱藏浮動按鈕。
+   * 用隱藏而非移除：export-ui 每次 mount 都會再綁一次 resize listener。
+   */
+  function isUnsupportedRoute() {
+    return /^\/dots(\/|$)/.test(location.pathname);
+  }
+
+  function syncUi() {
     ui.mount();
+    const root = document.getElementById(`${NS}-root`);
+    if (root) root.style.display = isUnsupportedRoute() ? 'none' : '';
+  }
+
+  function start() {
+    syncUi();
 
     // SPA 換對話不會 reload，只要確保 UI 還在（抓資料完全不碰 DOM，不需要重建狀態）。
     let lastUrl = location.href;
     new MutationObserver(() => {
       if (location.href === lastUrl) return;
       lastUrl = location.href;
-      ui.mount();
+      syncUi();
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
