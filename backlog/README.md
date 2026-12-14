@@ -11,3 +11,4 @@
 | [Media Helper 串流完整下載](media-helper-stream-download.md) | needs evaluation | P? / L |
 | [Chat Reply Assistant 個人口吻模擬](chat-reply-assistant-voice-style.md) | deferred | P3 / L |
 | [Chat Reply Assistant OpenCode bridge](chat-reply-assistant-opencode-bridge.md) | needs evaluation | P? / L |
+| [ChatGPT Export Dots 匯出](chatgpt-export-dots.md) | needs evaluation | P? / M |
