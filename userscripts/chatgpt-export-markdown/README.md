@@ -119,6 +119,9 @@ code fence、表格、citation 都可能失真。
   （ZIP writer 是 [`shared/zip-store.js`](../../shared/zip-store.js)，只做不壓縮的 STORE）。
 - 從 v1.5.1 起，修正 ZIP 在分享頁與跨域 signed URL 上抓不到圖片的問題；`shared/zip-store.js`
   沒載入時顯示更新提示，而不是 `ZipStore is not defined`。
+- 從 v1.5.2 起，加上 `@noframes`，不再在 chatgpt.com 自己的同源 iframe（例如 Dots 頁面的 avatar）
+  裡多掛一顆按鈕；`/dots/...` 路由沒有 `/c/<id>` 對話邊界、抓不到對話 JSON，因此隱藏浮動按鈕
+  （SPA 切回一般對話會自動出現）。
 
 ## 分支保存
 
